@@ -15,22 +15,17 @@ jobs:
       - name: Kurulum
         run: |
           set -x
-          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
-          APK=$(find / -name android_debug.apk 2>/dev/null | head -1)
-          echo "Sablon: $APK"
-          SRC=$(dirname "$APK")
-          DST=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-          if [ "$SRC" != "$DST" ]; then
-            rm -rf "$DST"
-            cp -r "$SRC" "$DST"
-          fi
-          ls "$DST"
+          DST=~/.local/share/godot/export_templates/4.3.stable
+          mkdir -p "$DST" ~/.config/godot
+          wget -q -O templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q -o templates.tpz -d tpl
+          cp -r tpl/templates/. "$DST"/
+          ls "$DST" | grep -i android
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
           mv debug.keystore /root/debug.keystore
           godot -v -e --quit --headless || true
           SETTINGS=$(ls ~/.config/godot/editor_settings-*.tres | head -1)
           JAVA_DIR=$(dirname $(dirname $(readlink -f $(which javac || which keytool))))
-          echo "Java: $JAVA_DIR"
           echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> "$SETTINGS"
           echo "export/android/java_sdk_path = \"$JAVA_DIR\"" >> "$SETTINGS"
           echo 'export/android/debug_keystore = "/root/debug.keystore"' >> "$SETTINGS"
